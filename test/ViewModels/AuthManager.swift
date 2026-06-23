@@ -11,7 +11,7 @@ class AuthManager {
     static let shared = AuthManager()
     private let tokenKey = "accessToken"
 
-    // Call this in your Login Screen after successful login
+ 
     func saveToken(_ token: String) {
         UserDefaults.standard.set(token, forKey: tokenKey)
         print("✅ Token saved to storage: \(token.prefix(10))...")
