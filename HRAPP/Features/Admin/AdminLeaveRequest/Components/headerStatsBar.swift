@@ -1,210 +1,47 @@
 import SwiftUI
 
 struct AdminStatsBarView: View {
+    @StateObject private var viewModel = AdminLeaveRequestsViewModel()
 
-    @StateObject private var viewModel =
-    AdminLeaveRequestsViewModel()
-
-    @Environment(\.colorScheme)
-    var colorScheme
+    private var pendingCount:  Int { viewModel.requests.filter { $0.status == "pending"  }.count }
+    private var approvedCount: Int { viewModel.requests.filter { $0.status == "approved" }.count }
+    private var rejectedCount: Int { viewModel.requests.filter { $0.status == "rejected" }.count }
 
     var body: some View {
-
-        HStack(spacing: 16){
-
-            statCard(
-                icon: "clock.fill",
-                count:
-                viewModel.requests.filter{
-                    $0.status=="pending"
-                }.count,
-
-                title: "Pending",
-
-                color: .orange
-            )
-
-            statCard(
-                icon: "checkmark.circle.fill",
-                count:
-                viewModel.requests.filter{
-                    $0.status=="approved"
-                }.count,
-
-                title: "Approved",
-
-                color: .green
-            )
-
-            statCard(
-                icon: "xmark.circle.fill",
-                count:
-                viewModel.requests.filter{
-                    $0.status=="rejected"
-                }.count,
-
-                title: "Rejected",
-
-                color: .red
-            )
-
+        HStack(spacing: 12) {
+            statCard(icon: "clock.fill",          count: pendingCount,  title: "Pending",  color: .orange)
+            statCard(icon: "checkmark.circle.fill", count: approvedCount, title: "Approved", color: .brandGreen)
+            statCard(icon: "xmark.circle.fill",    count: rejectedCount, title: "Rejected",  color: .brandRed)
         }
-        .padding(.horizontal,20)
-        .padding(.vertical,12)
-
     }
 
-
-    func statCard(
-        icon:String,
-        count:Int,
-        title:String,
-        color:Color
-    ) -> some View {
-
-        VStack(
-            alignment:.leading,
-            spacing:18
-        ){
-
-            HStack{
-
-                ZStack{
-
-                    Circle()
-
-                        .fill(
-                            color.opacity(0.15)
-                        )
-
-                        .frame(
-                            width:42,
-                            height:42
-                        )
-
-                    Image(
-                        systemName: icon
-                    )
-
+    private func statCard(icon: String, count: Int, title: String, color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(color.opacity(0.10))
+                    .frame(width: 36, height: 36)
+                Image(systemName: icon)
+                    .font(.system(size: 14, weight: .semibold))
                     .foregroundColor(color)
-
-                }
-
-                Spacer()
-
             }
 
-            VStack(
-                alignment:.leading,
-                spacing:4
-            ){
-
+            VStack(alignment: .leading, spacing: 2) {
                 Text("\(count)")
-
-                    .font(
-                        .system(
-                            size:28,
-                            weight:.bold,
-                            design:.rounded
-                        )
-                    )
-
+                    .font(.system(size: 28, weight: .bold, design: .rounded))
+                    .foregroundColor(.primary)
                 Text(title)
-
-                    .font(
-                        .system(
-                            size:13,
-                            weight:.medium,
-                            design:.rounded
-                        )
-                    )
-
-                    .foregroundColor(
-                        .secondary
-                    )
-
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundColor(.secondary)
             }
-
         }
-
-        .padding(20)
-
-        .frame(
-            maxWidth:.infinity,
-            minHeight:130
-        )
-
-        .background(
-
-            colorScheme == .dark
-
-            ?
-
-            Color(.systemGray6)
-                .opacity(0.45)
-
-            :
-
-            Color.white
-
-        )
-
-        .clipShape(
-
-            RoundedRectangle(
-                cornerRadius:24,
-                style:.continuous
-            )
-
-        )
-
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(Color(.secondarySystemGroupedBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(
-
-            RoundedRectangle(
-                cornerRadius:24,
-                style:.continuous
-            )
-
-            .stroke(
-
-                colorScheme == .dark
-
-                ?
-
-                Color.white.opacity(0.08)
-
-                :
-
-                Color.black.opacity(0.04),
-
-                lineWidth:1
-
-            )
-
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke(Color(.separator).opacity(0.4), lineWidth: 0.5)
         )
-
-        .shadow(
-
-            color:
-
-            colorScheme == .dark
-
-            ?
-
-            .black.opacity(0.28)
-
-            :
-
-            .black.opacity(0.04),
-
-            radius:16,
-
-            x:0,
-
-            y:12
-
-        )
-
     }
-
 }

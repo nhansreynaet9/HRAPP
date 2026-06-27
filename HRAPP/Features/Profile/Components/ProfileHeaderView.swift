@@ -33,7 +33,7 @@ struct ProfileHeaderView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             
-            
+             
             ZStack(alignment: .topTrailing) {
                 Image("img_chipmongcover")
                     .resizable()
@@ -57,7 +57,7 @@ struct ProfileHeaderView: View {
                 .padding(15)
             }
             .frame(height: 130)
-            .ignoresSafeArea(edges: .top)
+           
             
    
             HStack(alignment: .bottom, spacing: 14) {
@@ -120,6 +120,7 @@ struct ProfileHeaderView: View {
             .padding(.horizontal, 16)
             .padding(.top, 0)
             .padding(.bottom, 8)
+            .ignoresSafeArea()
         }
     }
 }

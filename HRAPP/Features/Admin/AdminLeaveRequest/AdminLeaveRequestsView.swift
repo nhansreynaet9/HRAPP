@@ -4,17 +4,25 @@ import SwiftUI
 
 struct AdminLeaveRequestsView: View {
     @StateObject private var viewModel = AdminLeaveRequestsViewModel()
-    @Environment(\.colorScheme) var colorScheme
 
     var body: some View {
-        NavigationView {
-            ZStack {
-                backgroundView
         
-                    VStack{
+        NavigationStack {
+            ZStack {
+           
+
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 20) {
+                        // Header card
+                        headerCard
+
+                        // Stats
                         AdminStatsBarView()
+
+                        // Filter bar
                         filterBar
-                        
+
+                        // Content
                         if viewModel.isLoading {
                             loadingView
                         } else if let error = viewModel.errorMessage {
@@ -25,172 +33,221 @@ struct AdminLeaveRequestsView: View {
                             requestsList
                         }
                     }
-                
-                .padding(.top, 110)
-
-             
+                    .padding(.horizontal, 16)
+                    .padding(.top, 8)
+                    .padding(.bottom, 48)
+                    
+                }
 
                 if viewModel.showToast, let msg = viewModel.toastMessage {
                     toastView(msg)
                 }
             }
-            .toolbar(.hidden, for: .navigationBar)
+            .navigationBarHidden(true)
         }
         .task {
             await viewModel.fetchRequests()
         }
     }
 
-    // MARK: - Background
-    private var backgroundView: some View {
-        Group {
-            if colorScheme == .dark {
-                Color(.systemBackground)
-            } else {
-                LinearGradient(
-                    colors: [
-                        Color(red: 0.98, green: 0.98, blue: 0.99),
-                        Color(red: 0.94, green: 0.95, blue: 0.97)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
+    private var headerCard: some View {
+        HStack(spacing: 12) {
+            ZStack {
+                Circle()
+                    .fill(Color.brandGreen.opacity(0.15))
+                    .frame(width: 44, height: 44)
+                Image(systemName: "doc.text.fill")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(.brandGreen)
+            }
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Leave Requests")
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundColor(.primary)
+                Text("\(viewModel.requests.count) total requests")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundColor(.secondary)
+            }
+
+            Spacer()
+
+            // Pending badge
+            if viewModel.pendingCount > 0 {
+                HStack(spacing: 4) {
+                    Circle()
+                        .fill(Color.orange)
+                        .frame(width: 6, height: 6)
+                    Text("\(viewModel.pendingCount) pending")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundColor(.orange)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(Color.orange.opacity(0.10))
+                .clipShape(Capsule())
             }
         }
-        .ignoresSafeArea()
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(Color(.secondarySystemGroupedBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .stroke(Color(.separator).opacity(0.4), lineWidth: 0.5)
+        )
     }
 
-
+    // MARK: - Filter Bar
     private var filterBar: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(["all", "pending", "approved", "rejected"], id: \.self) { filter in
-                    filterChip(filter)
-                }
+        HStack(spacing: 6) {
+            ForEach(["all", "pending", "approved", "rejected"], id: \.self) { filter in
+                filterChip(filter)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
         }
-        .background(colorScheme == .dark ? Color(.systemGray6).opacity(0.4) : Color.white)
+        .padding(4)
+        .background(Color(.secondarySystemGroupedBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .stroke(Color(.separator).opacity(0.4), lineWidth: 0.5)
+        )
     }
 
     private func filterChip(_ filter: String) -> some View {
         let isSelected = viewModel.selectedFilter == filter
         let color = chipColor(for: filter)
         return Button {
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) {
                 viewModel.selectedFilter = filter
             }
         } label: {
-            HStack(spacing: 5) {
+            HStack(spacing: 4) {
                 if filter == "pending" && viewModel.pendingCount > 0 {
-                    Circle().fill(Color.orange).frame(width: 6, height: 6)
+                    Circle()
+                        .fill(isSelected ? Color.white : Color.orange)
+                        .frame(width: 5, height: 5)
                 }
                 Text(filter.capitalized)
-                    .font(.subheadline)
-                    .fontWeight(isSelected ? .semibold : .regular)
+                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .foregroundColor(isSelected ? .white : .secondary)
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 7)
-            .background(isSelected ? color : Color(.tertiarySystemFill))
-            .foregroundColor(isSelected ? .white : .primary)
-            .cornerRadius(20)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity)
+            .background(
+                isSelected
+                    ? RoundedRectangle(cornerRadius: 10, style: .continuous).fill(color)
+                    : RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.clear)
+            )
         }
-        .buttonStyle(PlainButtonStyle())
+        .buttonStyle(.plain)
     }
 
     private func chipColor(for filter: String) -> Color {
         switch filter {
         case "pending":  return .orange
-        case "approved": return .green
-        case "rejected": return .red
-        default:         return .blue
+        case "approved": return .brandGreen
+        case "rejected": return .brandRed
+        default:         return .brandGreen
         }
     }
 
+    // MARK: - List
     private var requestsList: some View {
-        List {
+        VStack(spacing: 12) {
             ForEach(viewModel.filteredRequests) { request in
                 LeaveRequestCard(request: request) { status in
                     Task { await viewModel.updateStatus(requestId: request.id, status: status) }
                 }
-                .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
             }
         }
-        .listStyle(.plain)
         .refreshable {
-            
-            Task {
-                await viewModel.fetchRequests()
-            }
-            
+            await viewModel.fetchRequests()
         }
     }
 
+    // MARK: - Loading
     private var loadingView: some View {
-        VStack(spacing: 16) {
-            ProgressView().scaleEffect(1.2)
+        VStack(spacing: 12) {
+            ProgressView().tint(.brandGreen).scaleEffect(1.2)
             Text("Loading requests…")
+                .font(.system(size: 13, weight: .medium))
                 .foregroundColor(.secondary)
-                .font(.subheadline)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 60)
     }
 
+    // MARK: - Error
     private func errorView(_ message: String) -> some View {
         VStack(spacing: 12) {
             Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 40))
+                .font(.system(size: 36, weight: .light))
                 .foregroundColor(.orange)
             Text(message)
-                .multilineTextAlignment(.center)
+                .font(.system(size: 13, weight: .medium))
                 .foregroundColor(.secondary)
-                .font(.subheadline)
-            Button("Retry") { Task { await viewModel.fetchRequests() } }
-                .buttonStyle(.borderedProminent)
+                .multilineTextAlignment(.center)
+            Button("Retry") {
+                Task { await viewModel.fetchRequests() }
+            }
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundColor(.brandGreen)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 9)
+            .background(Color.brandGreen.opacity(0.10))
+            .clipShape(Capsule())
         }
-        .padding(32)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 60)
     }
 
+    // MARK: - Empty
     private var emptyView: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 10) {
             Image(systemName: "tray.fill")
-                .font(.system(size: 44))
+                .font(.system(size: 36, weight: .light))
                 .foregroundColor(.secondary.opacity(0.4))
             Text("No requests found")
-                .font(.headline)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundColor(.primary)
+            Text("No \(viewModel.selectedFilter == "all" ? "" : viewModel.selectedFilter + " ")leave requests yet.")
+                .font(.system(size: 12))
                 .foregroundColor(.secondary)
-            Text("There are no \(viewModel.selectedFilter == "all" ? "" : viewModel.selectedFilter + " ")leave requests.")
-                .font(.subheadline)
-                .foregroundColor(.secondary.opacity(0.7))
                 .multilineTextAlignment(.center)
         }
-        .padding(40)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 60)
+        .background(Color(.secondarySystemGroupedBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .stroke(Color(.separator).opacity(0.4), lineWidth: 0.5)
+        )
     }
 
-
+    // MARK: - Toast
     private func toastView(_ message: String) -> some View {
         VStack {
             Spacer()
-            Text(message)
-                .font(.subheadline.weight(.medium))
-                .foregroundColor(.white)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 12)
-                .background(
-                    message.contains("✓")
-                        ? Color.green.opacity(0.92)
-                        : Color.red.opacity(0.92)
-                )
-                .cornerRadius(24)
-                .shadow(radius: 8)
-                .padding(.bottom, 32)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-                .animation(.spring(response: 0.4, dampingFraction: 0.75), value: viewModel.showToast)
+            HStack(spacing: 8) {
+                Image(systemName: message.contains("✓") ? "checkmark.circle.fill" : "xmark.circle.fill")
+                    .font(.system(size: 14, weight: .semibold))
+                Text(message)
+                    .font(.system(size: 13, weight: .semibold))
+            }
+            .foregroundColor(.white)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .background(
+                message.contains("✓")
+                    ? Color.brandGreen
+                    : Color.brandRed
+            )
+            .clipShape(Capsule())
+            .padding(.bottom, 32)
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+            .animation(.spring(response: 0.4, dampingFraction: 0.75), value: viewModel.showToast)
         }
     }
 }

@@ -27,8 +27,7 @@ final class ProfileViewModel: ObservableObject {
         Task { await fetchProfile() }
     }
 
-    // MARK: - Data
-
+  
     func fetchProfile() async {
         isLoading = true
         errorMessage = nil

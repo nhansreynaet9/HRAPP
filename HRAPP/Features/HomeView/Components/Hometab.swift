@@ -41,8 +41,6 @@ struct PunchTimeCell: View {
     }
 }
 
-// MARK: - Feature Grid
-
 struct HomeFeatureGrid: View {
     @ObservedObject var viewModel: HomeViewModel
 

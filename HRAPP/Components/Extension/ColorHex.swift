@@ -1,5 +1,6 @@
 import SwiftUI
 extension Color {
+    static let teal = Color(red: 0.06, green: 0.43, blue: 0.34)
     static let brandGreen      = Color(red: 0.10, green: 0.55, blue: 0.35)
     static let brandGreenLight = Color(red: 0.88, green: 0.96, blue: 0.91)
     static let brandRed        = Color(red: 0.85, green: 0.18, blue: 0.18)

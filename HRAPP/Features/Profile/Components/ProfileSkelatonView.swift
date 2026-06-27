@@ -111,7 +111,6 @@ struct ProfileSkeletonView: View {
     }
 }
 
-// MARK: - Shimmer modifier
 
 struct ShimmerModifier: ViewModifier {
     let phase: CGFloat

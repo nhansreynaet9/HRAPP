@@ -15,17 +15,17 @@ struct LeaveBalance {
 
 struct InfoMatrixCard: View {
     let joinDate: String
-    var leaveBalances: [LeaveBalance] = [
-        LeaveBalance(type: "Annual leave",  used: 12, total: 20, color: teal),
-        LeaveBalance(type: "Sick leave",    used: 3,  total: 12, color: Color(.systemOrange)),
-        LeaveBalance(type: "Casual leave",  used: 8,  total: 10, color: Color(red: 0.22, green: 0.54, blue: 0.87))
-    ]
+//    var leaveBalances: [LeaveBalance] = [
+//        LeaveBalance(type: "Annual leave",  used: 12, total: 20, color: teal),
+//        LeaveBalance(type: "Sick leave",    used: 3,  total: 12, color: Color(.systemOrange)),
+//        LeaveBalance(type: "Casual leave",  used: 8,  total: 10, color: Color(red: 0.22, green: 0.54, blue: 0.87))
+//    ]
 
     @Environment(\.colorScheme) private var colorScheme
 
-    private var totalRemaining: Int {
-        leaveBalances.reduce(0) { $0 + ($1.total - $1.used) }
-    }
+//    private var totalRemaining: Int {
+//        leaveBalances.reduce(0) { $0 + ($1.total - $1.used) }
+//    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -34,7 +34,7 @@ struct InfoMatrixCard: View {
             HStack(spacing: 0) {
                 InfoCell(icon: "calendar",   value: joinDate,                  label: "Joined")
                 cellDivider
-                InfoCell(icon: "sun.max.fill", value: "\(totalRemaining) days", label: "Leave left")
+//                InfoCell(icon: "sun.max.fill", value: "\(totalRemaining) days", label: "Leave left")
                 cellDivider
                 InfoCell(icon: "star.fill",  value: "4.9",                     label: "Rating")
             }
@@ -50,9 +50,9 @@ struct InfoMatrixCard: View {
 
             // MARK: Leave balance bars
             VStack(spacing: 10) {
-                ForEach(leaveBalances, id: \.type) { balance in
-                    LeaveBarRow(balance: balance)
-                }
+//                ForEach(leaveBalances, id: \.type) { balance in
+//                    LeaveBarRow(balance: balance)
+//                }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 14)

@@ -2,7 +2,7 @@ import SwiftUI
 import Combine
 @MainActor
 final class AdminDashboardViewModel: ObservableObject {
-
+//    @Published var dailyStats: [DailyAttendanceStat] = []
     @Published private(set) var filteredSummaries: [UserAttendanceSummary] = []
     @Published private(set) var todaySummaries:    [UserAttendanceSummary] = []
     @Published private(set) var isLoading = false

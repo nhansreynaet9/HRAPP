@@ -38,7 +38,7 @@ struct HomeView: View {
         }
         .navigationBarHidden(true)
         .task {
-            viewModel.loadAttendanceOnce() // safe: view is ready, token is loaded
+            viewModel.loadAttendanceOnce()
         }
     }
 
